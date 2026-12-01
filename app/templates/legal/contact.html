@@ -1,0 +1,10 @@
+{% extends "legal/_legal.html" %}
+{% block title %}Contact | {{ site_name }}{% endblock %}
+{% block description %}Contacter l'éditeur de {{ site_name }} : question, problème de conversion ou demande concernant vos données.{% endblock %}
+{% block text %}
+<h1>Contact</h1>
+<p class="lead">Une question, un fichier qui ne se convertit pas correctement, une demande concernant vos données ?</p>
+<p>Écrivez à {% if cfg.CONTACT_EMAIL %}<a href="mailto:{{ cfg.CONTACT_EMAIL }}">{{ cfg.CONTACT_EMAIL }}</a>{% else %}{{ todo("", "adresse e-mail de contact") }}{% endif %}.</p>
+<p>Pour un problème de conversion, indiquez le type de fichier envoyé et le format demandé. N'envoyez pas de document personnel par e-mail sans y avoir été invité.</p>
+<p>Avant d'écrire, la page <a href="/aide">Aide</a> répond aux questions les plus fréquentes.</p>
+{% endblock %}

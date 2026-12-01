@@ -1,0 +1,43 @@
+{% extends "admin/_layout.html" %}
+{% block admin %}
+<section class="block" aria-labelledby="g-stats">
+  <h2 id="g-stats">Statistiques : {{ title }}</h2>
+  <nav class="tabs tabs--small" aria-label="Période">
+    {% for key, label in [("jour", "Jour"), ("semaine", "Semaine"), ("mois", "Mois"), ("annee", "Année")] %}<a href="/gestion/statistiques?vue={{ key }}&amp;date={{ date }}"{% if view == key %} aria-current="page"{% endif %}>{{ label }}</a>{% endfor %}
+  </nav>
+  <p class="pager"><a href="/gestion/statistiques?vue={{ view }}&amp;date={{ prev }}">Période précédente</a> <a href="/gestion/statistiques?vue={{ view }}&amp;date={{ next }}">Période suivante</a> <a href="/gestion/statistiques?vue={{ view }}">Aujourd'hui</a></p>
+
+  {% if weeks %}
+  <h3>Agenda du mois</h3>
+  <div class="table-wrap"><table class="cal">
+    <thead><tr>{% for n in day_names %}<th scope="col">{{ n }}.</th>{% endfor %}</tr></thead>
+    <tbody>
+    {% for week in weeks %}<tr>{% for c in week %}
+      <td{% if not c.inside %} class="cal__out"{% endif %}>{% if c.inside %}<a href="/gestion/statistiques?vue=jour&amp;date={{ c.date.isoformat() }}">{{ c.date.day }}</a>{% if c.row and (c.row.ok or c.row.bad or c.row.visitors) %}<span class="cal__n">{{ c.row.ok + c.row.bad }} conv.</span><span class="cal__v">{{ c.row.visitors }} vis.</span>{% endif %}{% endif %}</td>
+    {% endfor %}</tr>{% endfor %}
+    </tbody>
+  </table></div>
+  {% endif %}
+
+  <div class="table-wrap"><table class="formats stats">
+    <thead><tr><th scope="col">{{ {"jour": "Heure", "semaine": "Jour", "mois": "Jour", "annee": "Mois"}[view] }}</th><th scope="col">Conversions réussies</th><th scope="col">Échouées</th><th scope="col">Visiteurs</th><th scope="col">dont mobile ou tablette</th><th scope="col">Pages vues</th></tr></thead>
+    <tbody>
+    {% for r in rows %}
+      <tr><th scope="row">{% if r.link %}<a href="{{ r.link }}">{{ r.label }}</a>{% else %}{{ r.label }}{% endif %}</th><td><span class="bar"><span class="meter__fill" data-width="{{ r.bar }}"></span></span> {{ r.ok }}</td><td>{{ r.bad }}</td><td>{{ r.visitors }}</td><td>{{ r.mobile }}</td><td>{{ r.views }}</td></tr>
+    {% endfor %}
+    </tbody>
+    <tfoot><tr><th scope="row">Total</th><td>{{ total.ok }}</td><td>{{ total.bad }}</td><td>{{ total.visitors }}</td><td>{{ total.mobile }}</td><td>{{ total.views }}</td></tr></tfoot>
+  </table></div>
+  <p class="form__hint">Un visiteur est compté une fois par jour : sur une semaine, un mois ou une année, la colonne « Visiteurs » additionne les visiteurs de chaque jour.</p>
+</section>
+
+<section class="block" aria-labelledby="g-classements">
+  <h2 id="g-classements">Classements</h2>
+  <div class="rankings">
+    {% for name, items in rankings %}
+    <div><h3>{{ name }}</h3>{% if items %}<ol>{% for i in items %}<li>{{ i.k }} <span class="ext">{{ i.n }} conversion{{ 's' if i.n > 1 else '' }}</span></li>{% endfor %}</ol>{% else %}<p class="empty">Pas encore de données.</p>{% endif %}</div>
+    {% endfor %}
+    <div><h3>Conversions les plus demandées</h3>{% if by_format %}<ol>{% for f in by_format %}<li>{{ formats[f.src].label }} vers {{ formats[f.target].label }} <span class="ext">{{ f.n }}</span></li>{% endfor %}</ol>{% else %}<p class="empty">Pas encore de données.</p>{% endif %}</div>
+  </div>
+</section>
+{% endblock %}

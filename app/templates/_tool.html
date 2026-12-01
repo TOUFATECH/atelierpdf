@@ -1,0 +1,42 @@
+<section class="tool" id="outil" data-tool aria-label="Convertir un fichier">
+  <div class="sheet">
+    <div class="drop" data-drop>
+      <input class="visually-hidden" type="file" id="fichier" multiple accept="{{ tool.accept }}">
+      <label class="btn btn--primary btn--big drop__first" for="fichier">Choisir un fichier</label>
+      <label class="btn btn--quiet drop__more" for="fichier">Ajouter un fichier</label>
+      <p class="drop__hint"><span class="drop__first">Ou déposez-le sur cette feuille. </span>{{ cfg.MAX_FILE_MB }} Mo au plus par fichier.</p>
+    </div>
+    <ol class="lines" data-lines aria-live="polite"></ol>
+    <div class="field" data-language hidden>
+      <label class="field__label" for="langue">Langue du document</label>
+      <span class="leader" aria-hidden="true"></span>
+      <select id="langue" class="select">
+        {% for lang in tool.languages %}<option value="{{ lang.code }}">{{ lang.label }}</option>{% endfor %}
+      </select>
+    </div>
+    <div class="tool__actions" data-actions hidden>
+      <button type="button" class="btn btn--primary btn--big" data-convert>Convertir</button>
+    </div>
+    {% if cfg.REVIEWS_ENABLED %}
+    <form class="review" data-review hidden novalidate>
+      <fieldset class="stars" data-stars>
+        <legend>Votre note pour cette conversion</legend>
+        {% for n in range(1, 6) %}<label><input class="visually-hidden" type="radio" name="rating" value="{{ n }}"><span aria-hidden="true">★</span><span class="visually-hidden">{{ n }} étoile{{ 's' if n > 1 else '' }} sur 5</span></label>{% endfor %}
+      </fieldset>
+      <label class="review__label" for="avis-texte">Un commentaire, si vous voulez</label>
+      <textarea id="avis-texte" name="comment" maxlength="600" rows="3"></textarea>
+      <p class="form__hint">Publié sans votre nom, après relecture. N'y écrivez aucune information personnelle. <a href="/avis">Comment sont traités les avis</a></p>
+      <div><button class="btn" type="submit">Envoyer mon avis</button></div>
+      <p class="review__done" data-review-done role="status" hidden></p>
+    </form>
+    {% endif %}
+    <noscript><p class="notice notice--error">Cet outil a besoin de JavaScript pour envoyer votre fichier. Activez-le dans votre navigateur.</p></noscript>
+    <p class="promise">
+      {% if user and user.keep_files %}
+      Votre fichier d'origine est <span class="marker">supprimé dès que la conversion se termine</span>. Comme vous êtes connecté et que vous l'avez choisi, le fichier converti est rangé dans <a href="/compte">votre historique</a>, où vous pouvez le supprimer à tout moment.
+      {% else %}
+      Votre fichier d'origine est <span class="marker">supprimé dès que la conversion se termine</span>. Le fichier converti est supprimé quand vous cliquez sur « Supprimer », {{ promise.grace }} après que vous avez quitté le site, et au plus tard {{ promise.keep }} après la conversion. <a href="/confidentialite">Ce que devient votre fichier</a>
+      {% endif %}
+    </p>
+  </div>
+</section>

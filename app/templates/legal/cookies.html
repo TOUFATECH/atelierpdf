@@ -1,0 +1,38 @@
+{% extends "legal/_legal.html" %}
+{% block title %}Cookies | {{ site_name }}{% endblock %}
+{% block description %}Les cookies utilisés par {{ site_name }} : un cookie nécessaire au fonctionnement{% if ads.enabled %}, et des cookies publicitaires déposés uniquement avec votre accord{% endif %}.{% endblock %}
+{% block text %}
+<h1>Cookies</h1>
+<p class="lead">{% if ads.enabled or cfg.GA_ID %}Le site dépose un cookie nécessaire à son fonctionnement. Les cookies de publicité ou de mesure d'audience ne sont déposés qu'avec votre accord.{% else %}Le site dépose un seul cookie, nécessaire à son fonctionnement. Il n'y a ni cookie publicitaire, ni cookie de mesure d'audience.{% endif %}</p>
+
+<h2>Cookies nécessaires au fonctionnement</h2>
+<p>Ils ne demandent pas de consentement, car le service ne peut pas fonctionner sans eux.</p>
+<div class="table-wrap">
+<table class="formats">
+  <thead><tr><th scope="col">Nom</th><th scope="col">À quoi il sert</th><th scope="col">Durée</th></tr></thead>
+  <tbody>
+    <tr><th scope="row">cd_session</th><td>Relie vos fichiers convertis à votre navigateur pour que vous seul puissiez les télécharger et les supprimer ; protège les formulaires{% if cfg.ACCOUNTS_ENABLED %} ; garde votre compte connecté{% endif %}. Il est déposé seulement quand vous lancez une conversion{% if cfg.ACCOUNTS_ENABLED %} ou ouvrez une page du compte{% endif %}.</td><td>Jusqu'à la fermeture du navigateur{% if cfg.ACCOUNTS_ENABLED %} (30 jours si vous cochez « Rester connecté »){% endif %}</td></tr>
+    <tr><th scope="row">cd_conversions <span class="ext">mémoire du navigateur</span></th><td>Retient qu'une conversion est en cours, pour la retrouver si vous rechargez la page.</td><td>Effacé quand il ne reste plus de fichier</td></tr>
+    {% if cfg.REVIEWS_ENABLED %}<tr><th scope="row">cd_avis <span class="ext">mémoire du navigateur</span></th><td>Retient que vous avez déjà donné votre avis, pour ne pas vous le redemander le même jour.</td><td>Jusqu'à l'effacement des données du navigateur</td></tr>{% endif %}
+    {% if ads.builtin_consent %}<tr><th scope="row">cd_consent</th><td>Retient votre choix concernant les cookies publicitaires, pour ne pas vous reposer la question à chaque page.</td><td>6 mois</td></tr>{% endif %}
+  </tbody>
+</table>
+</div>
+
+{% if ads.enabled %}
+<h2>Cookies publicitaires</h2>
+<p>Le site est gratuit grâce à la publicité. Avec votre accord, {% if ads.provider == 'adsense' %}Google (Google AdSense) et ses partenaires{% else %}la régie publicitaire du site et ses partenaires{% endif %} déposent des cookies pour afficher des annonces, limiter leur répétition et mesurer leur audience. Sans votre accord, ces cookies ne sont pas déposés.</p>
+{% if ads.provider == 'adsense' %}<p>Détail des traitements : <a href="https://policies.google.com/technologies/partner-sites?hl=fr" rel="noopener">comment Google utilise les données des sites partenaires</a>.</p>{% endif %}
+<p><button type="button" class="btn btn--quiet" data-cookie-settings>Modifier mon choix</button></p>
+<p>Refuser est aussi simple qu'accepter, et votre choix peut être modifié à tout moment avec le lien « Gérer mes cookies » présent en bas de chaque page.</p>
+{% endif %}
+
+{% if cfg.GA_ID %}
+<h2>Cookies de mesure d'audience</h2>
+<p>Avec votre accord, Google Analytics dépose des cookies pour mesurer la fréquentation du site. Sans votre accord, ils ne sont pas déposés. Le site compte par ailleurs ses visites lui-même, sans cookie (voir la page <a href="/confidentialite">Confidentialité</a>).</p>
+{% if not ads.enabled %}<p><button type="button" class="btn btn--quiet" data-cookie-settings>Modifier mon choix</button></p>{% endif %}
+{% endif %}
+
+<h2>Régler votre navigateur</h2>
+<p>Vous pouvez aussi effacer ou bloquer les cookies dans les réglages de votre navigateur. Si vous bloquez le cookie cd_session, la conversion ne peut pas fonctionner.</p>
+{% endblock %}

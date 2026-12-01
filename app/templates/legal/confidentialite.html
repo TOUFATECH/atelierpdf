@@ -1,0 +1,88 @@
+{% extends "legal/_legal.html" %}
+{% block title %}Confidentialité : ce que deviennent vos fichiers | {{ site_name }}{% endblock %}
+{% block description %}Vos documents ne sont pas conservés : fichier d'origine supprimé à la fin de la conversion, fichier converti supprimé à votre départ ou au plus tard {{ promise.keep }} après.{% endblock %}
+{% block text %}
+<h1>Confidentialité</h1>
+{% if motto %}<p class="motto">{{ motto }}</p>{% endif %}
+<p class="lead">Vos documents servent à une seule chose : être convertis. Le traitement est entièrement automatique, et ils ne sont ni réutilisés, ni conservés.</p>
+
+<h2>Ce que deviennent vos fichiers</h2>
+<dl class="fate">
+  <div><dt>Pendant la conversion</dt><dd>votre fichier se trouve sur le serveur, le temps d'un traitement entièrement automatique</dd></div>
+  <div><dt>Fin de la conversion, réussie ou non</dt><dd>votre fichier d'origine et tous les fichiers intermédiaires sont supprimés</dd></div>
+  <div><dt>Vous cliquez sur « Supprimer »</dt><dd>le fichier converti est supprimé aussitôt</dd></div>
+  <div><dt>Vous quittez le site</dt><dd>le fichier converti est supprimé {{ promise.grace }} plus tard (ce court délai évite de tout perdre si vous rechargez la page)</dd></div>
+  <div><dt>Dans tous les cas</dt><dd>le fichier converti est supprimé au plus tard {{ promise.keep }} après la conversion</dd></div>
+</dl>
+<p>Si votre navigateur ne signale pas votre départ (fermeture brutale, perte de connexion), c'est la dernière règle qui s'applique. Le contenu de vos documents n'est jamais enregistré dans une base de données, ni utilisé pour entraîner un logiciel, ni transmis à un tiers. Les conversions sont faites sur le serveur du site{% if cfg.WORKER_ISOLATED %}, par un service isolé qui n'a accès ni à Internet, ni à la base de données des comptes{% endif %}.</p>
+
+<h2>Qui est responsable de vos données</h2>
+<p>Le responsable du traitement est {{ todo(cfg.LEGAL.publisher, "nom de l'éditeur du site") }}, {{ todo(cfg.LEGAL.address, "adresse") }}. Pour toute question ou pour exercer vos droits : {{ todo(cfg.CONTACT_EMAIL, "adresse e-mail de contact") }}.{% if cfg.LEGAL.dpo %} Délégué à la protection des données : {{ cfg.LEGAL.dpo }}.{% endif %}</p>
+
+<h2>Si vous utilisez le site sans compte</h2>
+<ul>
+  <li><strong>Vos fichiers :</strong> traités puis supprimés comme indiqué ci-dessus.</li>
+  <li><strong>Un identifiant de visite :</strong> un cookie contient un identifiant tiré au hasard, pour que vous seul puissiez télécharger et supprimer vos fichiers convertis. Tant qu'un fichier converti existe, le site garde en regard de cet identifiant le nom du fichier, son format, sa taille et l'heure de la conversion ; ces informations sont effacées en même temps que le fichier (dix minutes après, pour une conversion qui a échoué).{% if cfg.JOURNAL_ENABLED %} Le journal décrit plus bas en garde une ligne plus longtemps.{% endif %}</li>
+  <li><strong>Votre adresse IP :</strong> gardée en mémoire environ une heure, pour limiter les abus (nombre de conversions par heure).{% if cfg.JOURNAL_ENABLED and cfg.JOURNAL_IP %} Elle est aussi notée dans le journal décrit plus bas.{% else %} Elle n'est pas enregistrée dans la base de données du site.{% endif %}{% if cfg.LEGAL_LOGS_DAYS %} Le serveur conserve par ailleurs un journal technique (adresse IP, date, page demandée) pendant {{ cfg.LEGAL_LOGS_DAYS }} jours, pour la sécurité du site.{% endif %}</li>
+  <li><strong>Des compteurs anonymes :</strong> le site compte le nombre de conversions par jour et par format, sans aucun lien avec vous.</li>
+</ul>
+
+{% if cfg.JOURNAL_ENABLED %}
+<h2>Le journal tenu par l'éditeur</h2>
+<p>Pour suivre l'activité du site et repérer les abus, chaque fichier envoyé laisse une ligne dans un journal que seul l'éditeur du site peut consulter : la date et l'heure, le nom, le type et la taille du fichier, la conversion demandée et son résultat, {% if cfg.JOURNAL_IP %}votre adresse IP, {% endif %}le type d'appareil (mobile, tablette ou ordinateur) et, si vous êtes connecté, votre compte. Le contenu du fichier n'y figure jamais, et l'éditeur ne peut pas ouvrir vos fichiers ; il peut seulement en supprimer un avant son délai. Chaque ligne du journal est effacée après {{ cfg.JOURNAL_KEEP_DAYS }} jours.</p>
+{% endif %}
+
+{% if cfg.VISITS_ENABLED %}
+<h2>Le comptage des visites</h2>
+<p>Le site compte lui-même ses visites, sans cookie : le nombre de pages vues et de visiteurs par heure, et le type d'appareil. Pour ne compter chaque visiteur qu'une fois par jour, une empreinte brouillée de l'adresse IP et du navigateur est gardée jusqu'à la fin de la journée, puis effacée ; elle ne permet pas de retrouver l'adresse.</p>
+{% endif %}
+
+{% if cfg.ACCOUNTS_ENABLED %}
+<h2>Si vous créez un compte (facultatif)</h2>
+<ul>
+  <li><strong>Votre adresse e-mail et votre mot de passe.</strong> Le mot de passe est enregistré sous une forme chiffrée irréversible : personne ne peut le relire.</li>
+  <li><strong>L'historique de vos conversions :</strong> nom du fichier, formats, taille et date. Les lignes dont le fichier a été supprimé sont effacées après {{ cfg.ACCOUNT_HISTORY_DAYS }} jours.</li>
+  <li><strong>Vos fichiers convertis, si vous l'avez choisi :</strong> ils sont conservés dans votre historique {% if cfg.ACCOUNT_KEEP_DAYS %}pendant {{ cfg.ACCOUNT_KEEP_DAYS }} jours{% else %}jusqu'à ce que vous les supprimiez{% endif %}, dans la limite de {{ size_label(cfg.ACCOUNT_QUOTA_MB) }}. Vous pouvez désactiver cette conservation dans votre compte : vos fichiers sont alors traités comme ceux d'un visiteur sans compte. Vos fichiers d'origine, eux, ne sont jamais conservés.</li>
+  <li><strong>Suppression :</strong> depuis votre compte, vous pouvez supprimer un fichier, tout votre historique, ou le compte entier, immédiatement. Un compte resté inutilisé pendant {{ cfg.ACCOUNT_INACTIVE_DAYS }} jours est supprimé automatiquement avec tout son contenu.</li>
+  {% if cfg.LEGAL_BACKUP_DAYS %}<li><strong>Sauvegardes :</strong> le serveur est sauvegardé pour pouvoir être rétabli après une panne. Une copie des données d'un compte (jamais des fichiers d'un visiteur sans compte) peut donc subsister dans une sauvegarde pendant {{ cfg.LEGAL_BACKUP_DAYS }} jours au plus après sa suppression.</li>{% endif %}
+</ul>
+{% endif %}
+
+{% if cfg.REVIEWS_ENABLED %}
+<h2>Si vous donnez une note ou un commentaire</h2>
+<ul>
+  <li><strong>Ce qui est enregistré :</strong> votre note, votre commentaire si vous en écrivez un, le type de conversion (par exemple « PDF vers Word ») et la date. Ni votre nom, ni votre adresse IP, ni le nom de votre fichier, ni un lien avec un compte.</li>
+  <li><strong>Publication :</strong> un commentaire est relu avant d'être affiché, sans nom. N'y écrivez aucune information personnelle.</li>
+  <li><strong>Durée :</strong> {{ cfg.REVIEWS_KEEP_DAYS }} jours, puis suppression. Pour faire retirer un commentaire plus tôt, écrivez à l'adresse de contact en indiquant sa date et son texte.</li>
+</ul>
+{% endif %}
+
+<h2>Pourquoi ces données sont traitées</h2>
+<ul>
+  <li><strong>Fournir le service que vous demandez</strong> (convertir votre fichier, tenir votre compte) : exécution des conditions d'utilisation.</li>
+  <li><strong>Protéger le site contre les abus :</strong> intérêt légitime de l'éditeur.</li>
+  {% if cfg.REVIEWS_ENABLED %}<li><strong>Connaître la satisfaction des visiteurs et en informer le public</strong> (notes et commentaires) : intérêt légitime de l'éditeur, à partir de ce que vous choisissez d'envoyer.</li>{% endif %}
+  {% if cfg.JOURNAL_ENABLED or cfg.VISITS_ENABLED %}<li><strong>Suivre l'activité du site</strong> (journal, comptage des visites) : intérêt légitime de l'éditeur.</li>{% endif %}
+  {% if ads.enabled %}<li><strong>Afficher de la publicité :</strong> uniquement avec votre consentement pour les cookies publicitaires. Voir la page <a href="/cookies">Cookies</a>.</li>{% endif %}
+  {% if cfg.GA_ID %}<li><strong>Mesurer l'audience avec Google Analytics :</strong> uniquement avec votre consentement. Voir la page <a href="/cookies">Cookies</a>.</li>{% endif %}
+</ul>
+
+<h2>Qui peut y accéder</h2>
+<ul>
+  <li><strong>L'hébergeur du site :</strong> {{ todo(cfg.LEGAL.host_name, "nom de l'hébergeur") }}, dont le serveur se trouve {{ todo(cfg.LEGAL.host_country, "pays où se trouve le serveur") }}.</li>
+  {% if ads.provider == 'adsense' %}<li><strong>Google</strong> (régie publicitaire Google AdSense), si vous acceptez les cookies publicitaires : Google peut alors traiter des données de navigation, y compris en dehors de l'Union européenne. Voir <a href="https://policies.google.com/technologies/partner-sites?hl=fr" rel="noopener">comment Google utilise les données</a>.</li>
+  {% elif ads.enabled %}<li><strong>La régie publicitaire du site</strong>, si vous acceptez les cookies publicitaires : {{ todo("", "nom de la régie publicitaire et lien vers sa politique de confidentialité") }}.</li>{% endif %}
+</ul>
+{% if cfg.GA_ID %}<p>Si vous acceptez la mesure d'audience, Google (Google Analytics) reçoit des données de navigation, qu'il peut traiter en dehors de l'Union européenne.</p>{% endif %}
+<p>Vos données ne sont ni vendues, ni louées.</p>
+
+<h2>Vos droits</h2>
+<p>Vous pouvez demander l'accès à vos données, leur rectification, leur effacement, la limitation de leur traitement, vous y opposer, et les recevoir dans un format réutilisable. {% if cfg.ACCOUNTS_ENABLED %}Avec un compte, la page « Mon compte » permet de télécharger vos données et de tout supprimer sans rien demander. {% endif %}Écrivez à {{ todo(cfg.CONTACT_EMAIL, "adresse e-mail de contact") }} : une réponse vous est donnée dans le délai d'un mois. Si vous estimez que vos droits ne sont pas respectés, vous pouvez adresser une réclamation à la CNIL (<a href="https://www.cnil.fr" rel="noopener">www.cnil.fr</a>).</p>
+
+<h2>Sécurité</h2>
+<ul>
+  <li>Les échanges avec le site sont chiffrés (HTTPS).</li>
+  <li>Chaque conversion se déroule dans un processus séparé, dont la durée et la mémoire sont limitées{% if cfg.WORKER_ISOLATED %}, au sein d'un service sans accès à Internet{% endif %}.</li>
+  <li>Seul le navigateur qui a envoyé un fichier{% if cfg.ACCOUNTS_ENABLED %}, ou le compte auquel il est rattaché,{% endif %} peut télécharger le résultat.</li>
+</ul>
+{% endblock %}

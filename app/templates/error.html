@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block title %}{{ title }} | {{ site_name }}{% endblock %}
+{% block robots %}<meta name="robots" content="noindex">{% endblock %}
+{% block ad_top %}{% endblock %}
+{% block ad_bottom %}{% endblock %}
+{% block main %}
+<div class="wrap page page--narrow">
+  <h1>{{ title }}</h1>
+  <p class="lead">{{ text }}</p>
+  <p><a class="btn btn--primary" href="/">Revenir au convertisseur</a></p>
+</div>
+{% endblock %}

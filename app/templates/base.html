@@ -1,0 +1,119 @@
+{% from "_macros.html" import ad with context %}
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{% block title %}{{ site_name }}{% endblock %}</title>
+<meta name="description" content="{% block description %}Convertissez gratuitement vos documents en ligne, sans inscription. Les fichiers sont supprimés après la conversion.{% endblock %}">
+{% block robots %}{% endblock %}
+<link rel="canonical" href="{{ canonical }}">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="{{ site_name }}">
+<meta property="og:locale" content="fr_FR">
+<meta property="og:title" content="{{ self.title() }}">
+<meta property="og:description" content="{{ self.description() }}">
+<meta property="og:url" content="{{ canonical }}">
+<meta property="og:image" content="{{ absolute('/static/img/partage.png') }}">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#1F3FA3">
+{% if cfg.GOOGLE_SITE_VERIFICATION %}<meta name="google-site-verification" content="{{ cfg.GOOGLE_SITE_VERIFICATION }}">
+{% endif %}
+{% if ads.provider == 'adsense' and cfg.ADSENSE_CLIENT %}<meta name="google-adsense-account" content="{{ cfg.ADSENSE_CLIENT }}">
+{% endif %}
+{% if cfg.BING_SITE_VERIFICATION %}<meta name="msvalidate.01" content="{{ cfg.BING_SITE_VERIFICATION }}">
+{% endif %}
+<link rel="preload" href="/static/fonts/bitter-700.woff" as="font" type="font/woff" crossorigin>
+<link rel="stylesheet" href="{{ asset('css/site.css') }}">
+<link rel="icon" href="{{ asset('img/favicon.svg') }}" type="image/svg+xml">
+<link rel="apple-touch-icon" href="{{ asset('img/apple-touch-icon.png') }}">
+{% block jsonld %}{% endblock %}
+{{ ads.head() }}
+</head>
+<body{% if ads.builtin_consent %} data-consent="builtin"{% elif ads.enabled %} data-consent="external"{% endif %}{% if cfg.GA_ID %} data-ga="{{ cfg.GA_ID }}"{% endif %}>
+<a class="skip" href="#contenu">Aller au contenu</a>
+<header class="top">
+  <div class="wrap top__in">
+    <a class="logo" href="/" aria-label="{{ site_name }}, accueil">
+      <svg viewBox="0 0 28 32" width="24" height="28" aria-hidden="true"><path d="M2 1h16l8 8v22H2z" fill="#fff" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M18 1v8h8" fill="#FFE45C" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M7 17h14M7 23h14" stroke="currentColor" stroke-width="2" stroke-dasharray="0.1 4" stroke-linecap="round"/></svg>
+      <span class="logo__word">{% if name_parts | length == 2 %}{{ name_parts[0] }} <b>{{ name_parts[1] }}</b>{% else %}{{ site_name }}{% endif %}</span>
+    </a>
+    <nav class="nav" aria-label="Navigation principale">
+      <a href="/formats">Formats</a>
+      <a href="/aide">Aide</a>
+      {% if cfg.ACCOUNTS_ENABLED %}
+      {% if user %}<a href="/compte">Mon compte</a>{% else %}<a href="/compte/connexion">Connexion</a>{% endif %}
+      {% endif %}
+    </nav>
+  </div>
+</header>
+{% block ad_top %}<div class="wrap">{{ ad('haut') }}</div>{% endblock %}
+<main id="contenu">
+{% with messages = get_flashed_messages(with_categories=true) %}
+{% if messages %}
+<div class="wrap">
+  {% for category, message in messages %}<p class="flash{% if category == 'error' %} flash--error{% endif %}" role="status">{{ message }}</p>{% endfor %}
+</div>
+{% endif %}
+{% endwith %}
+{% block main %}{% endblock %}
+</main>
+{% block ad_bottom %}<div class="wrap">{{ ad('bas') }}</div>{% endblock %}
+<footer class="foot">
+  <div class="wrap foot__grid">
+    <div>
+      <h2>Conversions courantes</h2>
+      <ul>
+        <li><a href="/convertir/pdf-en-word">PDF en Word</a></li>
+        <li><a href="/convertir/pdf-scanne-en-word">PDF scanné en Word</a></li>
+        <li><a href="/convertir/word-en-pdf">Word en PDF</a></li>
+        <li><a href="/convertir/jpg-en-pdf">JPG en PDF</a></li>
+        <li><a href="/convertir/pdf-en-excel">PDF en Excel</a></li>
+      </ul>
+    </div>
+    <div>
+      <h2>Le site</h2>
+      <ul>
+        <li><a href="/formats">Tous les formats</a></li>
+        <li><a href="/aide">Aide et questions</a></li>
+        {% if cfg.REVIEWS_ENABLED %}<li><a href="/avis">Avis des visiteurs</a></li>{% endif %}
+        <li><a href="/contact">Contact</a></li>
+        {% if cfg.ACCOUNTS_ENABLED %}<li><a href="{% if user %}/compte{% else %}/compte/inscription{% endif %}">{% if user %}Mon compte{% else %}Créer un compte (facultatif){% endif %}</a></li>{% endif %}
+      </ul>
+    </div>
+    <div>
+      <h2>Vos données</h2>
+      <ul>
+        <li><a href="/confidentialite">Confidentialité</a></li>
+        <li><a href="/cookies">Cookies</a></li>
+        {% if ads.enabled or cfg.GA_ID %}<li><button type="button" class="linklike" data-cookie-settings>Gérer mes cookies</button></li>{% endif %}
+      </ul>
+    </div>
+    <div>
+      <h2>Informations légales</h2>
+      <ul>
+        <li><a href="/mentions-legales">Mentions légales</a></li>
+        <li><a href="/cgu">Conditions d'utilisation</a></li>
+      </ul>
+    </div>
+  </div>
+  <div class="wrap foot__end">
+    <p>© {{ year }} {{ site_name }}. Les documents envoyés ne sont pas conservés.</p>
+  </div>
+</footer>
+{% if ads.builtin_consent %}
+<div class="consent" id="consent" role="dialog" aria-labelledby="consent-title" hidden>
+  <div class="consent__in">
+    <h2 id="consent-title">{% if ads.enabled %}Publicité et cookies{% else %}Mesure d'audience et cookies{% endif %}</h2>
+    <p>{% if ads.enabled %}Ce site est gratuit grâce à la publicité. Avec votre accord, nos partenaires publicitaires déposent des cookies sur votre appareil pour afficher des annonces et en mesurer l'audience{% if cfg.GA_ID %}, et Google Analytics mesure la fréquentation du site{% endif %}. Si vous refusez, aucun de ces cookies n'est déposé et le site fonctionne exactement de la même façon.{% else %}Avec votre accord, Google Analytics dépose des cookies sur votre appareil pour mesurer la fréquentation du site. Si vous refusez, aucun cookie de mesure n'est déposé et le site fonctionne exactement de la même façon.{% endif %} Vous pouvez changer d'avis à tout moment avec le lien « Gérer mes cookies » en bas de page. <a href="/cookies">En savoir plus</a></p>
+    <div class="consent__actions">
+      <button type="button" class="btn btn--choice" data-consent-choice="0">Tout refuser</button>
+      <button type="button" class="btn btn--choice" data-consent-choice="1">Tout accepter</button>
+    </div>
+  </div>
+</div>
+{% endif %}
+{% block config %}{% endblock %}
+<script src="{{ asset('js/app.js') }}" defer></script>
+</body>
+</html>

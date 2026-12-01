@@ -1,0 +1,19 @@
+{% macro rating_line(rating) -%}
+{% if rating.count %}
+<p class="rating"><span class="rating__value">{{ rating.label }}</span> <span>sur 5</span> <span class="rating__stars" role="img" aria-label="{{ rating.label }} sur 5"><span class="rating__fill" data-width="{{ rating.percent }}"></span></span> <span class="rating__count">{{ rating.count }} note{{ 's' if rating.count > 1 else '' }}</span></p>
+{% else %}
+<p class="empty">Aucune note pour l'instant.</p>
+{% endif %}
+{%- endmacro %}
+
+{% macro review_list(items) -%}
+<ol class="reviews">
+{% for r in items %}
+  <li>
+    <span class="reviews__stars" role="img" aria-label="{{ r.rating }} sur 5">{{ "★" * r.rating }}<span>{{ "★" * (5 - r.rating) }}</span></span>
+    <p class="reviews__text">{{ r.comment }}</p>
+    <p class="reviews__meta">Publié le {{ r.decided_at | date_fr(False) }}{% if r.about %}, après une conversion {{ r.about }}{% endif %} du {{ r.created_at | date_fr(False) }}.</p>
+  </li>
+{% endfor %}
+</ol>
+{%- endmacro %}

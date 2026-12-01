@@ -1,0 +1,16 @@
+{% extends "account/_account.html" %}
+{% block title %}Gestion | {{ site_name }}{% endblock %}
+{% block main %}
+<div class="wrap page">
+  <div class="account-head">
+    <h1>Gestion du site</h1>
+    <form method="post" action="/gestion/deconnexion"><input type="hidden" name="csrf" value="{{ csrf_token() }}"><button class="btn btn--quiet" type="submit">Fermer la gestion</button></form>
+  </div>
+  <nav class="tabs" aria-label="Pages de gestion">
+    {% for key, label, href in [("accueil", "Aujourd'hui", "/gestion"), ("journal", "Journal", "/gestion/journal"), ("statistiques", "Statistiques", "/gestion/statistiques"), ("comptes", "Comptes", "/gestion/comptes"), ("avis", "Avis", "/gestion/avis"), ("reglages", "Publicité et mesure", "/gestion/reglages")] %}
+    <a href="{{ href }}"{% if tab == key %} aria-current="page"{% endif %}>{{ label }}</a>
+    {% endfor %}
+  </nav>
+  {% block admin %}{% endblock %}
+</div>
+{% endblock %}

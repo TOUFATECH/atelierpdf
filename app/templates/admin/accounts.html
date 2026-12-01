@@ -1,0 +1,18 @@
+{% extends "admin/_layout.html" %}
+{% block admin %}
+<section class="block" aria-labelledby="g-comptes">
+  <h2 id="g-comptes">Comptes ({{ users | length }})</h2>
+  <p>Sur les {{ keep }} derniers jours, {{ split.with_account or 0 }} fichier{{ 's' if (split.with_account or 0) > 1 else '' }} envoyé{{ 's' if (split.with_account or 0) > 1 else '' }} par des personnes connectées à un compte, {{ split.without or 0 }} par des visiteurs sans compte. Le <a href="/gestion/journal">journal</a> indique, ligne par ligne, « sans compte » ou l'adresse du compte.</p>
+  {% if users %}
+  <div class="table-wrap"><table class="formats">
+    <thead><tr><th scope="col">Adresse e-mail</th><th scope="col">Créé le</th><th scope="col">Dernière visite</th><th scope="col">Fichiers envoyés</th><th scope="col">Espace utilisé</th><th scope="col"><span class="visually-hidden">Actions</span></th></tr></thead>
+    <tbody>
+    {% for u in users %}
+      <tr><th scope="row">{{ u.email }}</th><td>{{ u.created_at | date_fr(False) }}</td><td>{{ u.last_seen_at | date_fr }}</td><td>{{ u.conversions }}</td><td>{{ u.used | filesize if u.used else "0 octet" }}</td>
+      <td><form method="post" action="/gestion/comptes/supprimer"><input type="hidden" name="csrf" value="{{ csrf_token() }}"><input type="hidden" name="id" value="{{ u.id }}"><button class="btn btn--danger btn--small" type="submit" data-confirm="Supprimer le compte {{ u.email }}, son historique et ses fichiers ?">Supprimer le compte</button></form></td></tr>
+    {% endfor %}
+    </tbody>
+  </table></div>
+  {% else %}<p class="empty">Personne n'a encore créé de compte.</p>{% endif %}
+</section>
+{% endblock %}

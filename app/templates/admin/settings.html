@@ -1,0 +1,29 @@
+{% extends "admin/_layout.html" %}
+{% block admin %}
+{% set v = form or {} %}
+<section class="block" aria-labelledby="g-reglages">
+  <h2 id="g-reglages">Publicité et mesure d'audience</h2>
+  <p>Ces réglages s'appliquent dès l'enregistrement, sans redémarrer le site.</p>
+  <form class="sheet form form--wide" method="post" action="/gestion/reglages">
+    <input type="hidden" name="csrf" value="{{ csrf_token() }}">
+    {% if error %}<p class="notice notice--error" role="alert">{{ error }}</p>{% endif %}
+    <h3>Google AdSense</h3>
+    <div class="form__row"><label for="provider">Publicité sur le site</label>
+      <select id="provider" name="ADS_PROVIDER" class="select">
+        {% set cur = v.get("ADS_PROVIDER", cfg.ADS_PROVIDER) %}
+        <option value="none"{% if cur == "none" %} selected{% endif %}>Aucune publicité</option>
+        <option value="adsense"{% if cur == "adsense" %} selected{% endif %}>Google AdSense</option>
+        <option value="custom"{% if cur == "custom" %} selected{% endif %}>Autre régie (fichiers du dossier ads)</option>
+      </select></div>
+    <div class="form__row"><label for="client">Identifiant d'éditeur AdSense</label><input id="client" name="ADSENSE_CLIENT" value="{{ v.get('ADSENSE_CLIENT', cfg.ADSENSE_CLIENT) }}" placeholder="ca-pub-1234567890123456" autocomplete="off"><p class="form__hint">Dans AdSense : Compte, Paramètres, Informations sur le compte.</p></div>
+    {% for slot in slots %}
+    <div class="form__row"><label for="slot-{{ slot }}">Bloc d'annonces de l'emplacement « {{ slot }} »</label><input id="slot-{{ slot }}" name="ADSENSE_SLOT_{{ slot | upper }}" value="{{ v.get('ADSENSE_SLOT_' ~ (slot | upper), cfg.ADSENSE_SLOTS[slot]) }}" inputmode="numeric" placeholder="1234567890" autocomplete="off"></div>
+    {% endfor %}
+    <p class="form__hint">Un emplacement laissé vide n'affiche rien. Le fichier <a href="/ads.txt">ads.txt</a> est tenu à jour automatiquement.</p>
+    <div class="form__row"><label for="adstxt">Lignes ads.txt supplémentaires (une par ligne)</label><input id="adstxt" name="ADS_TXT" value="{{ v.get('ADS_TXT', cfg.ADS_TXT) | replace('\n', '; ') }}" autocomplete="off"></div>
+    <h3>Google Analytics</h3>
+    <div class="form__row"><label for="ga">Identifiant de mesure</label><input id="ga" name="GA_ID" value="{{ v.get('GA_ID', cfg.GA_ID) }}" placeholder="G-AB12CD34EF" autocomplete="off"><p class="form__hint">Laissez vide pour ne pas utiliser Google Analytics. Les pages « Statistiques » de cette gestion comptent déjà les visites, sans cookie. Google Analytics n'est chargé qu'après l'accord du visiteur.</p></div>
+    <div class="form__actions"><button class="btn btn--primary btn--big" type="submit">Enregistrer</button></div>
+  </form>
+</section>
+{% endblock %}

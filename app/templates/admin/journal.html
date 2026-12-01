@@ -1,0 +1,18 @@
+{% extends "admin/_layout.html" %}
+{% from "admin/_rows.html" import journal_table with context %}
+{% block admin %}
+<section class="block" aria-labelledby="g-journal">
+  <h2 id="g-journal">Journal des fichiers envoyés</h2>
+  <p>Une ligne par fichier envoyé : son nom, la conversion demandée, le résultat, l'adresse IP{% if not cfg.JOURNAL_IP %} (non notée : réglage JOURNAL_IP){% endif %}, l'appareil et le compte. Le contenu des fichiers n'est jamais visible ici. Les lignes sont effacées après {{ cfg.JOURNAL_KEEP_DAYS }} jours.</p>
+  <form class="filter" method="get" action="/gestion/journal">
+    <label for="jour">Jour</label> <input id="jour" type="date" name="jour" value="{{ day }}">
+    <button class="btn btn--small" type="submit">Afficher</button>
+    {% if day %}<a class="btn btn--quiet btn--small" href="/gestion/journal">Tous les jours</a>{% endif %}
+  </form>
+  <p class="empty">{{ total }} ligne{{ 's' if total > 1 else '' }}{% if day %} le {{ day }}{% endif %}.</p>
+  {% if rows %}{{ journal_table(rows, formats, "/gestion/journal" ~ ("?jour=" ~ day if day else "")) }}{% endif %}
+  {% if pages > 1 %}
+  <p class="pager">{% if page > 1 %}<a href="/gestion/journal?page={{ page - 1 }}{% if day %}&amp;jour={{ day }}{% endif %}">Page précédente</a>{% endif %} <span>Page {{ page }} sur {{ pages }}</span> {% if page < pages %}<a href="/gestion/journal?page={{ page + 1 }}{% if day %}&amp;jour={{ day }}{% endif %}">Page suivante</a>{% endif %}</p>
+  {% endif %}
+</section>
+{% endblock %}

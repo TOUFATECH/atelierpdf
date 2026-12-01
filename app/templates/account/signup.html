@@ -1,0 +1,18 @@
+{% extends "account/_account.html" %}
+{% block title %}Créer un compte | {{ site_name }}{% endblock %}
+{% block main %}
+<div class="wrap page page--narrow">
+  <h1>Créer un compte</h1>
+  <p class="lead">Facultatif et gratuit. Le compte garde la liste de vos conversions et, si vous le voulez, vos fichiers convertis.</p>
+  <form class="sheet form" method="post" action="/compte/inscription" novalidate>
+    <input type="hidden" name="csrf" value="{{ csrf_token() }}">
+    {% if error %}<p class="notice notice--error" role="alert">{{ error }}</p>{% endif %}
+    <div class="form__row"><label for="email">Adresse e-mail</label><input id="email" name="email" type="email" autocomplete="email" required value="{{ email }}"><p class="form__hint">Elle sert uniquement à vous connecter{% if cfg.smtp_ready %} et à retrouver un mot de passe oublié{% endif %}. Aucune lettre d'information.</p></div>
+    <div class="form__row"><label for="password">Mot de passe</label><input id="password" name="password" type="password" autocomplete="new-password" minlength="{{ min_password }}" required aria-describedby="pw-aide"><p class="form__hint" id="pw-aide">{{ min_password }} caractères au moins. Une phrase facile à retenir fait un très bon mot de passe.</p></div>
+    <div class="form__row"><label for="password2">Mot de passe, une seconde fois</label><input id="password2" name="password2" type="password" autocomplete="new-password" required></div>
+    <label class="check"><input type="checkbox" name="accord" value="1" required> J'accepte les <a href="/cgu">conditions d'utilisation</a> et j'ai lu la page <a href="/confidentialite">Confidentialité</a>.</label>
+    <div class="form__actions"><button class="btn btn--primary btn--big" type="submit">Créer mon compte</button></div>
+    <p class="form__links"><a href="/compte/connexion">J'ai déjà un compte</a></p>
+  </form>
+</div>
+{% endblock %}

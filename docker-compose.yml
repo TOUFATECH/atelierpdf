@@ -1,0 +1,80 @@
+# ConvertirDoc en production :  docker compose up -d --build
+#
+#   caddy    reçoit les visiteurs, s'occupe du HTTPS (certificat automatique)
+#   web      le site : pages, comptes, réception et remise des fichiers
+#   convert  le service de conversion : sans accès à Internet, sans la base des comptes
+#
+# Les fichiers en cours de conversion vivent dans le volume « jobs », gardé en mémoire vive :
+# ils ne sont jamais écrits sur le disque du serveur.
+
+services:
+  caddy:
+    image: caddy:2
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"
+    environment:
+      SITE_DOMAIN: ${SITE_DOMAIN:?Indiquez SITE_DOMAIN dans le fichier .env}
+      MAX_BODY: ${MAX_BODY:-110MB}
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    networks: [front]
+    depends_on: [web]
+
+  web:
+    build: .
+    restart: unless-stopped
+    init: true
+    env_file: .env
+    environment:
+      EMBEDDED_WORKER: "0"      # les conversions sont faites par le service « convert »
+      WORKER_ISOLATED: "1"      # la page Confidentialité le mentionne
+      TRUST_PROXY: "1"
+      COOKIE_SECURE: "1"
+    volumes:
+      - data:/srv/data
+      - jobs:/srv/jobs
+    read_only: true
+    tmpfs:
+      - /tmp
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    networks: [front]
+
+  convert:
+    build: .
+    restart: unless-stopped
+    init: true
+    command: ["python", "-m", "app.daemon"]
+    environment:                # ni clé secrète, ni mot de passe : ce service n'en a pas besoin
+      JOBS_DIR: /srv/jobs
+      JOB_WORKERS: ${JOB_WORKERS:-4}
+      JOB_TIMEOUT: ${JOB_TIMEOUT:-300}
+    volumes:
+      - jobs:/srv/jobs
+    network_mode: none          # aucun accès au réseau, ni à Internet ni aux autres services
+    read_only: true
+    tmpfs:
+      - /tmp
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    pids_limit: 600
+    mem_limit: ${CONVERT_MEMORY:-20g}
+
+volumes:
+  data: {}                      # comptes, historique, fichiers conservés : à sauvegarder
+  jobs:                         # fichiers en cours de conversion : en mémoire vive, jamais sauvegardés
+    driver: local
+    driver_opts:
+      type: tmpfs
+      device: tmpfs
+      o: "size=${JOBS_SIZE:-8g},uid=10001,gid=10001,mode=0700"
+  caddy_data: {}
+  caddy_config: {}
+
+networks:
+  front: {}

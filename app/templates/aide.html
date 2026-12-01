@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% from "_macros.html" import ad, faq_list, steps with context %}
+{% block title %}Aide : convertir un document pas à pas | {{ site_name }}{% endblock %}
+{% block description %}Comment convertir un fichier, obtenir un bon résultat avec un document scanné, et ce que deviennent vos fichiers après la conversion.{% endblock %}
+{% block main %}
+<div class="wrap page">
+  <h1>Aide</h1>
+  <p class="lead">L'essentiel pour convertir un fichier et obtenir un bon résultat.</p>
+
+  <section class="block" aria-labelledby="a-comment">
+    <h2 id="a-comment">Convertir un fichier</h2>
+    {{ steps() }}
+    <p><a class="btn btn--primary" href="/#outil">Convertir un fichier</a></p>
+  </section>
+
+  <section class="block" aria-labelledby="a-scan">
+    <h2 id="a-scan">Réussir la conversion d'un document scanné</h2>
+    <ul class="points">
+      <li>Scannez à 300 points par pouce, ou photographiez le document bien à plat, entièrement cadré et sans ombre.</li>
+      <li>Indiquez la langue du document : les accents et les mots sont mieux reconnus.</li>
+      <li>Relisez les chiffres, les adresses e-mail et les très petits caractères : ce sont les erreurs de lecture les plus fréquentes.</li>
+      <li>L'écriture manuscrite, les tampons et les signatures ne sont pas transformés en texte : ils restent des images.</li>
+    </ul>
+  </section>
+
+  {{ ad('contenu1') }}
+
+  <section class="block" aria-labelledby="a-erreurs">
+    <h2 id="a-erreurs">Si la conversion échoue</h2>
+    <ul class="points">
+      <li><strong>PDF protégé par un mot de passe :</strong> retirez la protection avant de l'envoyer.</li>
+      <li><strong>Fichier trop lourd :</strong> la limite est de {{ cfg.MAX_FILE_MB }} Mo par fichier et de {{ cfg.MAX_PAGES }} pages pour un PDF. Découpez le document en plusieurs parties.</li>
+      <li><strong>Extension trompeuse :</strong> le contenu du fichier doit correspondre à son extension (un .docx renommé en .pdf est refusé).</li>
+      <li><strong>Fichier supprimé :</strong> le fichier converti disparaît {{ promise.grace }} après que vous avez quitté le site, et au plus tard {{ promise.keep }} après la conversion. Relancez simplement la conversion.</li>
+    </ul>
+  </section>
+
+  <section class="block" aria-labelledby="a-questions">
+    <h2 id="a-questions">Questions fréquentes</h2>
+    {{ faq_list(faq) }}
+  </section>
+</div>
+{% endblock %}

@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% from "_macros.html" import ad, pair_link with context %}
+{% block title %}Formats pris en charge : toutes les conversions | {{ site_name }}{% endblock %}
+{% block description %}La liste de tous les formats acceptés et de leurs conversions : PDF, Word, OpenDocument, Excel, CSV, PowerPoint, EPUB, JPG, PNG, WebP, TIFF.{% endblock %}
+{% block main %}
+<div class="wrap page">
+  <h1>Formats pris en charge</h1>
+  <p class="lead">Chaque ligne indique un type de fichier accepté et ce qu'il peut devenir. Pour convertir, <a href="/#outil">déposez simplement votre fichier</a> : seuls les formats possibles vous sont proposés.</p>
+  {% for group in groups %}
+  <section class="block" aria-labelledby="g-{{ group.family }}">
+    <h2 id="g-{{ group.family }}">{{ group.label }}</h2>
+    <div class="table-wrap">
+      <table class="formats">
+        <thead><tr><th scope="col">Fichier accepté</th><th scope="col">Peut devenir</th></tr></thead>
+        <tbody>
+        {% for row in group.rows %}
+          <tr>
+            <th scope="row">{{ row.label }} <span class="ext">{{ row.exts }}</span></th>
+            <td>{% for t in row.targets %}{% if t.slug %}<a href="/convertir/{{ t.slug }}">{{ t.label }}</a>{% else %}{{ t.label }}{% endif %}{% if not loop.last %}, {% endif %}{% endfor %}</td>
+          </tr>
+        {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </section>
+  {% if loop.index == 2 %}{{ ad('contenu1') }}{% endif %}
+  {% endfor %}
+  <section class="block" aria-labelledby="g-pages">
+    <h2 id="g-pages">Pages de conversion</h2>
+    <div class="pairs">
+      {% for p in landings %}{{ pair_link(p, formats) }}{% endfor %}
+    </div>
+  </section>
+</div>
+{% endblock %}

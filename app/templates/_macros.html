@@ -1,0 +1,30 @@
+{% macro ad(name) -%}
+{% if ads.preview %}
+<aside class="ad ad--{{ name }} ad--preview" aria-label="Publicité"><span class="ad__label">Publicité</span><span class="ad__where">emplacement « {{ name }} »</span></aside>
+{% elif ads.allowed and ads.has(name) %}
+<aside class="ad ad--{{ name }}" aria-label="Publicité"><span class="ad__label">Publicité</span>{{ ads.slot(name) }}</aside>
+{% endif %}
+{%- endmacro %}
+
+{% macro faq_list(items) -%}
+<div class="faq">
+{% for q, a in items %}
+  <details class="faq__item">
+    <summary>{{ q }}</summary>
+    <p>{{ a }}</p>
+  </details>
+{% endfor %}
+</div>
+{%- endmacro %}
+
+{% macro pair_link(page, formats) -%}
+<a class="pair" href="/convertir/{{ page.slug }}"><span class="pair__from">{{ page.get('from') or formats[page.src].label }}</span><span class="leader" aria-hidden="true"></span><span class="pair__to">{{ page.get('to') or formats[page.target].label }}</span><span class="visually-hidden"> : {{ page.h1 }}</span></a>
+{%- endmacro %}
+
+{% macro steps() -%}
+<ol class="steps">
+  <li><h3>Déposez votre fichier</h3><p>Choisissez-le sur votre appareil ou faites-le glisser sur la feuille. Plusieurs fichiers à la fois, c'est possible.</p></li>
+  <li><h3>Choisissez le format</h3><p>Seuls les formats possibles pour votre fichier sont proposés. Pour un scan, indiquez la langue du document.</p></li>
+  <li><h3>Récupérez le résultat</h3><p>Téléchargez le fichier converti, puis supprimez-le d'un clic si vous ne voulez pas attendre la suppression automatique.</p></li>
+</ol>
+{%- endmacro %}

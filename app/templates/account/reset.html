@@ -1,0 +1,19 @@
+{% extends "account/_account.html" %}
+{% block title %}Nouveau mot de passe | {{ site_name }}{% endblock %}
+{% block main %}
+<div class="wrap page page--narrow">
+  <h1>Nouveau mot de passe</h1>
+  {% if invalid %}
+  <p class="notice notice--error" role="alert">Ce lien n'est plus valable. Les liens expirent au bout d'une heure et ne servent qu'une fois.</p>
+  <p><a href="/compte/mot-de-passe-oublie">Demander un nouveau lien</a></p>
+  {% else %}
+  <form class="sheet form" method="post">
+    <input type="hidden" name="csrf" value="{{ csrf_token() }}">
+    {% if error %}<p class="notice notice--error" role="alert">{{ error }}</p>{% endif %}
+    <div class="form__row"><label for="password">Nouveau mot de passe</label><input id="password" name="password" type="password" autocomplete="new-password" minlength="{{ min_password }}" required><p class="form__hint">{{ min_password }} caractères au moins.</p></div>
+    <div class="form__row"><label for="password2">Une seconde fois</label><input id="password2" name="password2" type="password" autocomplete="new-password" required></div>
+    <div class="form__actions"><button class="btn btn--primary btn--big" type="submit">Enregistrer</button></div>
+  </form>
+  {% endif %}
+</div>
+{% endblock %}

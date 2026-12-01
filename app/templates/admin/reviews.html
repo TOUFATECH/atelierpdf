@@ -1,0 +1,39 @@
+{% extends "admin/_layout.html" %}
+{% from "_reviews.html" import rating_line %}
+{% block admin %}
+<section class="block" aria-labelledby="g-attente">
+  <h2 id="g-attente">Commentaires à relire ({{ waiting | length }})</h2>
+  <p>Publiez tout commentaire sincère, même critique. Ne refusez que les injures, la publicité, les informations personnelles et les textes sans rapport avec le site : écarter les avis négatifs tromperait vos visiteurs. Un commentaire non relu sous {{ cfg.REVIEWS_PUBLISH_DAYS }} jours n'est pas publié.</p>
+  {% if waiting %}
+  <ol class="reviews">
+    {% for r in waiting %}
+    <li>
+      <span class="reviews__stars" role="img" aria-label="{{ r.rating }} sur 5">{{ "★" * r.rating }}<span>{{ "★" * (5 - r.rating) }}</span></span>
+      <p class="reviews__text">{{ r.comment }}</p>
+      <p class="reviews__meta">Reçu le {{ r.created_at | date_fr }}{% if r.about %}, conversion {{ r.about }}{% endif %}.</p>
+      <form method="post" action="/gestion/avis" class="form__actions">
+        <input type="hidden" name="csrf" value="{{ csrf_token() }}"><input type="hidden" name="id" value="{{ r.id }}">
+        <button class="btn btn--primary btn--small" name="action" value="publier" type="submit">Publier</button>
+        <button class="btn btn--danger btn--small" name="action" value="refuser" type="submit">Refuser</button>
+      </form>
+    </li>
+    {% endfor %}
+  </ol>
+  {% else %}<p class="empty">Rien à relire.</p>{% endif %}
+</section>
+<section class="block" aria-labelledby="g-notes">
+  <h2 id="g-notes">Notes et commentaires publiés</h2>
+  {{ rating_line(summary) }}
+  {% if shown %}
+  <ol class="reviews">
+    {% for r in shown %}
+    <li>
+      <span class="reviews__stars" role="img" aria-label="{{ r.rating }} sur 5">{{ "★" * r.rating }}<span>{{ "★" * (5 - r.rating) }}</span></span>
+      <p class="reviews__text">{{ r.comment }}</p>
+      <form method="post" action="/gestion/avis" class="form__actions"><input type="hidden" name="csrf" value="{{ csrf_token() }}"><input type="hidden" name="id" value="{{ r.id }}"><button class="btn btn--quiet btn--small" name="action" value="refuser" type="submit">Retirer</button></form>
+    </li>
+    {% endfor %}
+  </ol>
+  {% endif %}
+</section>
+{% endblock %}

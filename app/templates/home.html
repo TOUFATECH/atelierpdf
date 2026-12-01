@@ -1,0 +1,87 @@
+{% extends "base.html" %}
+{% from "_macros.html" import ad, faq_list, pair_link, steps with context %}
+{% from "_reviews.html" import rating_line, review_list %}
+{% block title %}Convertir PDF, Word, Excel et images en ligne | {{ site_name }}{% endblock %}
+{% block description %}Convertissez gratuitement vos documents : PDF en Word (même scanné), Word en PDF, Excel, PowerPoint, images. Sans inscription, fichiers supprimés après la conversion.{% endblock %}
+{% block jsonld %}
+{% set webapp = {"@type": "WebApplication", "name": site_name, "url": absolute('/'), "applicationCategory": "UtilitiesApplication", "operatingSystem": "Tout navigateur web", "inLanguage": "fr", "isAccessibleForFree": true, "offers": {"@type": "Offer", "price": "0", "priceCurrency": "EUR"}, "description": "Conversion de documents en ligne : PDF, Word, Excel, PowerPoint, images et documents scannés, sans inscription."} %}
+{% if rating and rating.count >= cfg.REVIEWS_MIN_FOR_STARS %}{% set _ = webapp.update({"aggregateRating": {"@type": "AggregateRating", "ratingValue": rating.average, "ratingCount": rating.count, "bestRating": 5, "worstRating": 1}}) %}{% endif %}
+<script type="application/ld+json">{{ {"@context": "https://schema.org", "@graph": [{"@type": "WebSite", "name": site_name, "url": absolute('/'), "inLanguage": "fr"}, webapp]} | tojson }}</script>
+{% endblock %}
+{% block main %}
+<div class="wrap hero">
+  <h1>Convertir un document en ligne, sans inscription</h1>
+  <p class="lead">PDF, Word, Excel, PowerPoint, images et documents scannés. Déposez un fichier, choisissez le format, récupérez le résultat.</p>
+  {% include "_tool.html" %}
+</div>
+<div class="wrap">{{ ad('outil') }}</div>
+
+{% set side %}{{ ad('lateral') }}{% endset %}
+<div class="wrap cols{% if side | trim %} cols--side{% endif %}">
+  <div class="cols__main">
+    <section class="block" aria-labelledby="t-populaires">
+      <h2 id="t-populaires">Les conversions les plus demandées</h2>
+      <div class="pairs">
+        {% for p in popular %}{{ pair_link(p, formats) }}{% endfor %}
+      </div>
+      <p class="more"><a href="/formats">Voir tous les formats pris en charge</a></p>
+    </section>
+
+    <section class="block" aria-labelledby="t-comment">
+      <h2 id="t-comment">Comment ça marche</h2>
+      {{ steps() }}
+    </section>
+
+    {{ ad('contenu1') }}
+
+    <section class="block" aria-labelledby="t-fichier">
+      <h2 id="t-fichier">Ce que devient votre fichier</h2>
+      {% if motto %}<p class="motto">{{ motto }}</p>{% endif %}
+      <p>Un document à convertir est souvent personnel : bulletin, contrat, formulaire. Voici exactement ce qui lui arrive ici.{% if ads.enabled %} La publicité qui finance le site passe par une régie : ses cookies ne sont déposés qu'avec votre accord.{% endif %}</p>
+      <dl class="fate">
+        <div><dt>Pendant la conversion</dt><dd>il se trouve sur le serveur, le temps d'un traitement entièrement automatique</dd></div>
+        <div><dt>Fin de la conversion</dt><dd>votre fichier d'origine est supprimé</dd></div>
+        <div><dt>Vous cliquez sur « Supprimer »</dt><dd>le fichier converti est supprimé aussitôt</dd></div>
+        <div><dt>Vous quittez le site</dt><dd>le fichier converti est supprimé {{ promise.grace }} plus tard</dd></div>
+        <div><dt>Dans tous les cas</dt><dd>il est supprimé au plus tard {{ promise.keep }} après la conversion</dd></div>
+        {% if cfg.JOURNAL_ENABLED %}<div><dt>Ce que le site note</dt><dd>une ligne de journal réservée à l'éditeur : date, nom et type du fichier, {% if cfg.JOURNAL_IP %}adresse IP, {% endif %}type d'appareil ; jamais le contenu ; effacée après {{ cfg.JOURNAL_KEEP_DAYS }} jours</dd></div>{% endif %}
+        {% if cfg.ACCOUNTS_ENABLED %}<div><dt>Avec un compte, si vous le voulez</dt><dd>le fichier converti reste dans votre historique {% if cfg.ACCOUNT_KEEP_DAYS %}pendant {{ cfg.ACCOUNT_KEEP_DAYS }} jours, ou jusqu'à ce que vous le supprimiez{% else %}jusqu'à ce que vous le supprimiez{% endif %}</dd></div>{% endif %}
+      </dl>
+      <p class="more"><a href="/confidentialite">Lire la politique de confidentialité</a></p>
+    </section>
+
+    <section class="block" aria-labelledby="t-scans">
+      <h2 id="t-scans">Les documents scannés redeviennent modifiables</h2>
+      <p>Un formulaire ou un courrier scanné n'est qu'une image. Ici, le texte est lu par reconnaissance de caractères, puis la page est reconstruite : titres, cadres, tableaux, lignes à pointillés et logos reprennent leur place dans un vrai document Word.</p>
+      <p>Les PDF créés depuis un ordinateur sont repris sans reconnaissance : leur texte est recopié à l'identique.</p>
+      <p class="more"><a href="/convertir/pdf-scanne-en-word">Convertir un PDF scanné en Word</a></p>
+    </section>
+
+    {{ ad('contenu2') }}
+
+    {% if rating is not none %}
+    <section class="block" id="avis" aria-labelledby="t-avis">
+      <h2 id="t-avis">Avis des visiteurs</h2>
+      {{ rating_line(rating) }}
+      {% if latest %}{{ review_list(latest) }}{% endif %}
+      <p class="more">Convertissez un fichier pour donner votre note. <a href="/avis">Tous les avis et leur traitement</a></p>
+    </section>
+    {% endif %}
+
+    <section class="block" aria-labelledby="t-questions">
+      <h2 id="t-questions">Questions fréquentes</h2>
+      {{ faq_list(faq) }}
+    </section>
+
+    {% if cfg.ACCOUNTS_ENABLED and not user %}
+    <section class="block block--note" aria-labelledby="t-compte">
+      <h2 id="t-compte">Un compte, seulement si vous en voulez un</h2>
+      <p>Tout fonctionne sans inscription. Un compte gratuit sert uniquement à retrouver la liste de vos conversions et, si vous le choisissez, vos fichiers convertis, dans la limite de {{ cfg.ACCOUNT_QUOTA_MB // 1024 if cfg.ACCOUNT_QUOTA_MB % 1024 == 0 else cfg.ACCOUNT_QUOTA_MB }} {{ 'Go' if cfg.ACCOUNT_QUOTA_MB % 1024 == 0 else 'Mo' }}.</p>
+      <p><a class="btn btn--quiet" href="/compte/inscription">Créer un compte</a></p>
+    </section>
+    {% endif %}
+  </div>
+  {% if side | trim %}<div class="cols__side">{{ side }}</div>{% endif %}
+</div>
+{% endblock %}
+{% block config %}<script type="application/json" id="config">{{ tool.config | tojson }}</script>{% endblock %}

@@ -1,0 +1,83 @@
+{% extends "account/_account.html" %}
+{% block title %}Mon compte | {{ site_name }}{% endblock %}
+{% block main %}
+<div class="wrap page">
+  <div class="account-head">
+    <div>
+      <h1>Mon compte</h1>
+      <p class="lead">{{ user.email }}</p>
+    </div>
+    <form method="post" action="/compte/deconnexion"><input type="hidden" name="csrf" value="{{ csrf_token() }}"><button class="btn btn--quiet" type="submit">Se déconnecter</button></form>
+  </div>
+
+  <section class="block" aria-labelledby="c-historique">
+    <h2 id="c-historique">Mes conversions</h2>
+    <div class="meter" role="img" aria-label="Espace utilisé : {{ used | filesize }} sur {{ quota | filesize }}">
+      <div class="meter__bar"><span class="meter__fill" data-width="{{ percent }}"></span></div>
+      <p class="meter__text">{{ used | filesize if used else "0 octet" }} utilisés sur {{ quota | filesize }}</p>
+    </div>
+    {% if history %}
+    <ol class="lines lines--history">
+      {% for job in history %}
+      <li class="line" data-state="{{ job.state }}">
+        <span class="line__name" title="{{ job.name }}">{{ job.name }}</span>
+        <span class="leader" aria-hidden="true"></span>
+        <span class="line__side">
+          {% if job.file %}
+          <a class="btn btn--primary btn--small" href="{{ job.file.url }}">Télécharger</a>
+          {% endif %}
+          <form method="post" action="/compte/historique/supprimer"><input type="hidden" name="csrf" value="{{ csrf_token() }}"><input type="hidden" name="id" value="{{ job.id }}"><button class="btn btn--quiet btn--small" type="submit" aria-label="Supprimer {{ job.name }}">Supprimer</button></form>
+        </span>
+        <span class="line__meta">
+          {{ job.source_label }} vers {{ job.target_label }}, le {{ job.created_at | date_fr }}.
+          {% if job.file %}{{ job.file.size | filesize }}{% if job.kept %}, conservé{% if job.expires_in %} encore {{ (job.expires_in // 86400) + 1 }} jour{{ 's' if job.expires_in >= 86400 else '' }}{% endif %}{% elif job.expires_in is not none %}, supprimé automatiquement dans {{ job.expires_in | duration_fr }}{% endif %}.
+          {% elif job.state == 'done' %}Fichier supprimé.
+          {% else %}Conversion en cours.{% endif %}
+        </span>
+      </li>
+      {% endfor %}
+    </ol>
+    <form method="post" action="/compte/historique/vider" class="inline-form"><input type="hidden" name="csrf" value="{{ csrf_token() }}"><button class="btn btn--quiet" type="submit" data-confirm="Supprimer tout l'historique et tous les fichiers conservés ?">Tout supprimer</button></form>
+    {% else %}
+    <p class="empty">Aucune conversion pour l'instant. <a href="/#outil">Convertir un fichier</a></p>
+    {% endif %}
+  </section>
+
+  <section class="block" aria-labelledby="c-reglages">
+    <h2 id="c-reglages">Conservation des fichiers</h2>
+    <form method="post" action="/compte/reglages" class="sheet form">
+      <input type="hidden" name="csrf" value="{{ csrf_token() }}">
+      <label class="check"><input type="checkbox" name="keep_files" value="1"{% if user.keep_files %} checked{% endif %}> Conserver mes fichiers convertis dans mon historique{% if cfg.ACCOUNT_KEEP_DAYS %} pendant {{ cfg.ACCOUNT_KEEP_DAYS }} jours{% endif %}</label>
+      <p class="form__hint">Décochée : vos fichiers convertis sont supprimés comme ceux d'un visiteur sans compte, et seule la ligne reste dans la liste. Vos fichiers d'origine ne sont jamais conservés.</p>
+      <div class="form__actions"><button class="btn btn--primary" type="submit">Enregistrer</button></div>
+    </form>
+  </section>
+
+  <section class="block" aria-labelledby="c-donnees">
+    <h2 id="c-donnees">Mes données</h2>
+    <p>Vous pouvez télécharger tout ce que le site conserve sur votre compte dans un fichier lisible.</p>
+    <p><a class="btn btn--quiet" href="/compte/export">Télécharger mes données</a></p>
+  </section>
+
+  <section class="block" aria-labelledby="c-mdp">
+    <h2 id="c-mdp">Changer de mot de passe</h2>
+    <form method="post" action="/compte/mot-de-passe" class="sheet form">
+      <input type="hidden" name="csrf" value="{{ csrf_token() }}">
+      <div class="form__row"><label for="current">Mot de passe actuel</label><input id="current" name="current" type="password" autocomplete="current-password" required></div>
+      <div class="form__row"><label for="password">Nouveau mot de passe</label><input id="password" name="password" type="password" autocomplete="new-password" required></div>
+      <div class="form__row"><label for="password2">Nouveau mot de passe, une seconde fois</label><input id="password2" name="password2" type="password" autocomplete="new-password" required></div>
+      <div class="form__actions"><button class="btn btn--primary" type="submit">Changer le mot de passe</button></div>
+    </form>
+  </section>
+
+  <section class="block" aria-labelledby="c-supprimer">
+    <h2 id="c-supprimer">Supprimer mon compte</h2>
+    <p>Le compte, l'historique et tous les fichiers conservés sont supprimés immédiatement et définitivement.</p>
+    <form method="post" action="/compte/supprimer" class="sheet form">
+      <input type="hidden" name="csrf" value="{{ csrf_token() }}">
+      <div class="form__row"><label for="current2">Mot de passe, pour confirmer</label><input id="current2" name="current" type="password" autocomplete="current-password" required></div>
+      <div class="form__actions"><button class="btn btn--danger" type="submit" data-confirm="Supprimer définitivement le compte et tous ses fichiers ?">Supprimer mon compte</button></div>
+    </form>
+  </section>
+</div>
+{% endblock %}

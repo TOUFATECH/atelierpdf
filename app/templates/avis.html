@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% from "_macros.html" import ad with context %}
+{% from "_reviews.html" import rating_line, review_list %}
+{% block title %}Avis des visiteurs | {{ site_name }}{% endblock %}
+{% block description %}Les notes et les commentaires laissés par les personnes qui ont converti un fichier sur {{ site_name }}, et la façon dont ils sont traités.{% endblock %}
+{% block main %}
+<div class="wrap page">
+  <h1>Avis des visiteurs</h1>
+  <p class="motto">{{ motto }}</p>
+  {{ rating_line(rating) }}
+  <p><a class="btn btn--primary" href="/#outil">Convertir un fichier, puis donner mon avis</a></p>
+
+  <section class="block" aria-labelledby="v-commentaires">
+    <h2 id="v-commentaires">Commentaires</h2>
+    {% if items %}{{ review_list(items) }}{% else %}<p class="empty">Aucun commentaire publié pour l'instant.</p>{% endif %}
+  </section>
+
+  {{ ad('contenu1') }}
+
+  <section class="block" aria-labelledby="v-regles">
+    <h2 id="v-regles">Comment sont traités les avis</h2>
+    <dl class="fate">
+      <div><dt>Qui peut donner un avis</dt><dd>toute personne qui vient d'envoyer un fichier au convertisseur, depuis le même navigateur, une fois par jour ; son identité n'est pas vérifiée et l'avis est anonyme</dd></div>
+      <div><dt>Contrepartie</dt><dd>aucune : un avis ne donne droit à rien</dd></div>
+      <div><dt>Contrôle</dt><dd>une note est comptée dès son envoi ; un commentaire est relu par l'éditeur du site avant d'être publié</dd></div>
+      <div><dt>Délai de publication</dt><dd>{{ cfg.REVIEWS_PUBLISH_DAYS }} jours au plus après l'envoi ; un commentaire qui n'a pas été relu dans ce délai n'est pas publié, sa note reste comptée</dd></div>
+      <div><dt>Motifs de refus</dt><dd>injures ou propos contraires à la loi, publicité, informations personnelles, texte sans rapport avec le site ; une note basse ou une critique n'est jamais un motif de refus</dd></div>
+      <div><dt>Classement</dt><dd>du plus récent au plus ancien, avec la date de publication et la date de la conversion</dd></div>
+      <div><dt>Note moyenne</dt><dd>calculée sur toutes les notes reçues, sauf celles des avis refusés</dd></div>
+      <div><dt>Modification</dt><dd>un avis ne peut pas être modifié ; pour faire retirer le vôtre, écrivez à {{ todo(cfg.CONTACT_EMAIL, "adresse e-mail de contact") }} en indiquant sa date et son texte</dd></div>
+      <div><dt>Conservation</dt><dd>{{ cfg.REVIEWS_KEEP_DAYS }} jours, puis suppression</dd></div>
+    </dl>
+    <p class="more">L'auteur d'un avis étant anonyme, il ne peut pas être prévenu si son commentaire est refusé.</p>
+  </section>
+</div>
+{% endblock %}

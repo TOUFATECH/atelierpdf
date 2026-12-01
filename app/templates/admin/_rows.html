@@ -1,0 +1,22 @@
+{% macro journal_table(rows, formats, back) -%}
+<div class="table-wrap"><table class="formats journal">
+  <thead><tr><th scope="col">Date</th><th scope="col">Fichier</th><th scope="col">Conversion</th><th scope="col">Résultat</th><th scope="col">Adresse IP</th><th scope="col">Appareil</th><th scope="col">Compte</th><th scope="col"><span class="visually-hidden">Actions</span></th></tr></thead>
+  <tbody>
+  {% for r in rows %}
+    <tr>
+      <td>{{ r.at | date_fr }}</td>
+      <th scope="row">{{ r.src_name }} <span class="ext">{{ r.src_size | filesize }}</span></th>
+      <td>{% if r.src_fmt %}{{ formats[r.src_fmt].label }}{% else %}?{% endif %} vers {{ formats[r.target].label if r.target in formats else r.target }}</td>
+      <td>{% if r.status == 'done' %}Réussie{% if r.out_size %} <span class="ext">{{ r.out_size | filesize }}</span>{% endif %}{% elif r.status == 'queued' %}En cours{% elif r.status == 'refused' %}Refusée{% else %}Échouée{% endif %}{% if r.message %} <span class="ext">{{ r.message }}</span>{% endif %}</td>
+      <td>{{ r.ip or "non notée" }}</td>
+      <td>{{ r.device }}</td>
+      <td>{{ r.email or "sans compte" }}</td>
+      <td class="journal__actions">
+        {% if r.has_file %}<form method="post" action="/gestion/journal/supprimer-fichier"><input type="hidden" name="csrf" value="{{ csrf_token() }}"><input type="hidden" name="id" value="{{ r.job_id }}"><input type="hidden" name="retour" value="{{ back }}"><button class="btn btn--danger btn--small" type="submit" aria-label="Supprimer le fichier {{ r.src_name }}">Supprimer le fichier</button></form>{% else %}<span class="ext">fichier supprimé</span>{% endif %}
+        <form method="post" action="/gestion/journal/effacer"><input type="hidden" name="csrf" value="{{ csrf_token() }}"><input type="hidden" name="id" value="{{ r.id }}"><input type="hidden" name="retour" value="{{ back }}"><button class="btn btn--quiet btn--small" type="submit" aria-label="Effacer la ligne {{ r.src_name }}">Effacer la ligne</button></form>
+      </td>
+    </tr>
+  {% endfor %}
+  </tbody>
+</table></div>
+{%- endmacro %}

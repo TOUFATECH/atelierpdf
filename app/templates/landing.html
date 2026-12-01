@@ -1,0 +1,60 @@
+{% extends "base.html" %}
+{% from "_macros.html" import ad, faq_list, pair_link, steps with context %}
+{% block title %}{{ page.title }} | {{ site_name }}{% endblock %}
+{% block description %}{{ page.meta }}{% endblock %}
+{% block jsonld %}
+<script type="application/ld+json">{{ {"@context": "https://schema.org", "@graph": [
+  {"@type": "BreadcrumbList", "itemListElement": [
+    {"@type": "ListItem", "position": 1, "name": "Accueil", "item": absolute('/')},
+    {"@type": "ListItem", "position": 2, "name": "Formats", "item": absolute('/formats')},
+    {"@type": "ListItem", "position": 3, "name": page.h1, "item": canonical}]},
+  {"@type": "WebApplication", "name": page.h1, "url": canonical, "applicationCategory": "UtilitiesApplication", "operatingSystem": "Tout navigateur web", "inLanguage": "fr", "isAccessibleForFree": true, "offers": {"@type": "Offer", "price": "0", "priceCurrency": "EUR"}, "description": page.meta}
+]} | tojson }}</script>
+{% endblock %}
+{% block main %}
+<div class="wrap hero">
+  <nav class="crumbs" aria-label="Fil d'Ariane"><a href="/">Accueil</a> <span aria-hidden="true">/</span> <a href="/formats">Formats</a> <span aria-hidden="true">/</span> <span>{{ page.h1 }}</span></nav>
+  <h1>{{ page.h1 }}</h1>
+  <p class="lead">{{ page.lead }}</p>
+  {% include "_tool.html" %}
+</div>
+<div class="wrap">{{ ad('outil') }}</div>
+
+{% set side %}{{ ad('lateral') }}{% endset %}
+<div class="wrap cols{% if side | trim %} cols--side{% endif %}">
+  <div class="cols__main">
+    <section class="block" aria-labelledby="t-savoir">
+      <h2 id="t-savoir">À savoir avant de convertir</h2>
+      <ul class="points">
+        {% for point in page.points %}<li>{{ point }}</li>{% endfor %}
+        <li>{{ cfg.MAX_FILE_MB }} Mo au plus par fichier{% if page.src == 'pdf' %}, {{ cfg.MAX_PAGES }} pages au plus{% endif %}. Gratuit, sans inscription.</li>
+      </ul>
+    </section>
+
+    <section class="block" aria-labelledby="t-comment">
+      <h2 id="t-comment">Comment faire</h2>
+      {{ steps() }}
+    </section>
+
+    {{ ad('contenu1') }}
+
+    <section class="block" aria-labelledby="t-questions">
+      <h2 id="t-questions">Questions fréquentes</h2>
+      {{ faq_list(faq) }}
+    </section>
+
+    {% if others %}
+    <section class="block" aria-labelledby="t-autres">
+      <h2 id="t-autres">Conversions voisines</h2>
+      <div class="pairs">
+        {% for p in others %}{{ pair_link(p, formats) }}{% endfor %}
+      </div>
+      <p class="more"><a href="/formats">Voir tous les formats pris en charge</a></p>
+    </section>
+    {% endif %}
+    {{ ad('contenu2') }}
+  </div>
+  {% if side | trim %}<div class="cols__side">{{ side }}</div>{% endif %}
+</div>
+{% endblock %}
+{% block config %}<script type="application/json" id="config">{{ tool.config | tojson }}</script>{% endblock %}

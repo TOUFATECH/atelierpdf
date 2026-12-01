@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% block robots %}{% if legal_incomplete %}<meta name="robots" content="noindex">{% endif %}{% endblock %}
+{% block ad_top %}{% endblock %}
+{% block ad_bottom %}{% endblock %}
+{% block main %}
+<div class="wrap page page--text">
+{% block text %}{% endblock %}
+</div>
+{% endblock %}

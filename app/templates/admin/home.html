@@ -1,0 +1,20 @@
+{% extends "admin/_layout.html" %}
+{% from "admin/_rows.html" import journal_table with context %}
+{% block admin %}
+<section class="block" aria-labelledby="g-jour">
+  <h2 id="g-jour">Aujourd'hui, {{ today_label }}</h2>
+  <dl class="fate">
+    <div><dt>En ligne en ce moment</dt><dd>{{ online }} personne{{ 's' if online > 1 else '' }} sur le site depuis 5 minutes, dont {{ signed }} avec un compte connecté</dd></div>
+    <div><dt>Visiteurs</dt><dd>{{ today.visitors }}, dont {{ today.mobile }} sur mobile ou tablette</dd></div>
+    <div><dt>Pages vues</dt><dd>{{ today.views }}</dd></div>
+    <div><dt>Conversions</dt><dd>{{ today.ok }} réussie{{ 's' if today.ok > 1 else '' }}, {{ today.bad }} échouée{{ 's' if today.bad > 1 else '' }}</dd></div>
+    <div><dt>Fichiers sur le serveur</dt><dd>{{ files.n }} ({{ files.size | filesize if files.size else "0 octet" }})</dd></div>
+    <div><dt>Comptes</dt><dd><a href="/gestion/comptes">{{ accounts }}</a></dd></div>
+    {% if cfg.REVIEWS_ENABLED %}<div><dt>Avis</dt><dd><a href="/gestion/avis">{{ waiting }} commentaire{{ 's' if waiting > 1 else '' }} à relire</a>{% if summary.count %}, note moyenne {{ summary.label }} sur 5 ({{ summary.count }}){% endif %}</dd></div>{% endif %}
+  </dl>
+</section>
+<section class="block" aria-labelledby="g-derniers">
+  <h2 id="g-derniers">Derniers fichiers envoyés</h2>
+  {% if last %}{{ journal_table(last, formats, "/gestion") }}<p class="more"><a href="/gestion/journal">Tout le journal</a></p>{% else %}<p class="empty">Aucun fichier envoyé pour l'instant.</p>{% endif %}
+</section>
+{% endblock %}

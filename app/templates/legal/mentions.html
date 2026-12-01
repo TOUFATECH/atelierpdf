@@ -1,0 +1,28 @@
+{% extends "legal/_legal.html" %}
+{% block title %}Mentions légales | {{ site_name }}{% endblock %}
+{% block description %}Éditeur, directeur de la publication et hébergeur du site {{ site_name }}.{% endblock %}
+{% block text %}
+<h1>Mentions légales</h1>
+
+<h2>Éditeur du site</h2>
+<p>{{ todo(cfg.LEGAL.publisher, "nom et prénom, ou dénomination sociale") }}{% if cfg.LEGAL.status %}, {{ cfg.LEGAL.status }}{% endif %}<br>
+{{ todo(cfg.LEGAL.address, "adresse du domicile ou du siège social") }}<br>
+{% if cfg.LEGAL.registration %}{{ cfg.LEGAL.registration }}<br>{% else %}{{ todo("", "numéro SIREN / RCS si vous êtes une entreprise ; sinon supprimez cette ligne") }}<br>{% endif %}
+{% if cfg.LEGAL.vat %}TVA intracommunautaire : {{ cfg.LEGAL.vat }}<br>{% endif %}
+Adresse e-mail : {{ todo(cfg.CONTACT_EMAIL, "adresse e-mail de contact") }}<br>
+Téléphone : {{ todo(cfg.LEGAL.phone, "numéro de téléphone") }}</p>
+
+<h2>Directeur de la publication</h2>
+<p>{{ todo(cfg.LEGAL.director, "nom et prénom du directeur de la publication") }}</p>
+
+<h2>Hébergeur</h2>
+<p>{{ todo(cfg.LEGAL.host_name, "nom ou dénomination sociale de l'hébergeur") }}<br>
+{{ todo(cfg.LEGAL.host_address, "adresse de l'hébergeur") }}<br>
+Téléphone : {{ todo(cfg.LEGAL.host_phone, "numéro de téléphone de l'hébergeur") }}</p>
+
+<h2>Propriété intellectuelle</h2>
+<p>Les textes, la présentation et le logiciel du site appartiennent à son éditeur. Les documents que vous convertissez restent les vôtres : le site n'acquiert aucun droit sur eux.</p>
+
+<h2>Données personnelles et cookies</h2>
+<p>Voir les pages <a href="/confidentialite">Confidentialité</a> et <a href="/cookies">Cookies</a>.</p>
+{% endblock %}

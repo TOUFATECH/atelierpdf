@@ -1,0 +1,16 @@
+# HTTPS automatique (certificat Let's Encrypt) et transmission au site.
+{$SITE_DOMAIN} {
+	encode zstd gzip
+	header {
+		Strict-Transport-Security "max-age=31536000"
+		-Server
+	}
+	request_body {
+		max_size {$MAX_BODY:110MB}
+	}
+	reverse_proxy web:8000
+}
+
+www.{$SITE_DOMAIN} {
+	redir https://{$SITE_DOMAIN}{uri} permanent
+}

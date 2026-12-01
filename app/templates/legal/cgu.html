@@ -1,0 +1,44 @@
+{% extends "legal/_legal.html" %}
+{% block title %}Conditions d'utilisation | {{ site_name }}{% endblock %}
+{% block description %}Les règles d'utilisation du service de conversion de documents {{ site_name }}.{% endblock %}
+{% block text %}
+<h1>Conditions d'utilisation</h1>
+<p class="lead">En utilisant {{ site_name }}, vous acceptez les règles ci-dessous.</p>
+
+<h2>Le service</h2>
+<p>{{ site_name }} convertit des documents d'un format à un autre. Le service est gratuit{% if ads.enabled %}, financé par la publicité,{% endif %} et utilisable sans inscription. {% if cfg.ACCOUNTS_ENABLED %}La création d'un compte est facultative. {% endif %}Il est édité par {{ todo(cfg.LEGAL.publisher, "nom de l'éditeur") }}.</p>
+
+<h2>Vos documents</h2>
+<ul>
+  <li>Vous restez seul propriétaire de vos documents. Le site ne les utilise que pour effectuer la conversion demandée, puis les supprime dans les conditions décrites à la page <a href="/confidentialite">Confidentialité</a>.</li>
+  <li>N'envoyez que des documents que vous avez le droit d'utiliser, et aucun contenu contraire à la loi.</li>
+  <li>Le fichier converti n'est disponible que peu de temps (au plus {{ promise.keep }} sans compte) : téléchargez-le dès qu'il est prêt et conservez toujours votre fichier d'origine.</li>
+</ul>
+
+<h2>Limites</h2>
+<ul>
+  <li>{{ cfg.MAX_FILE_MB }} Mo au plus par fichier, {{ cfg.MAX_PAGES }} pages au plus pour un PDF.</li>
+  {% if cfg.VISITOR_DAILY_MB %}<li>{{ size_label(cfg.VISITOR_DAILY_MB) }} de fichiers au plus par personne et par 24 heures.</li>{% endif %}
+  {% if cfg.ACCOUNTS_ENABLED %}<li>{{ size_label(cfg.ACCOUNT_QUOTA_MB) }} de fichiers convertis conservés au plus par compte.</li>{% endif %}
+  <li>L'utilisation automatisée ou massive du service n'est pas autorisée sans accord de l'éditeur.</li>
+</ul>
+
+<h2>Qualité des conversions</h2>
+<p>Les conversions sont entièrement automatiques. Le résultat peut différer de l'original, en particulier pour les documents scannés, où des caractères peuvent être mal reconnus. Vérifiez toujours un document converti avant de l'utiliser, surtout pour une démarche administrative, juridique, médicale ou financière. Le service est fourni en l'état, sans garantie de résultat ni de disponibilité.</p>
+
+{% if cfg.REVIEWS_ENABLED %}
+<h2>Notes et commentaires</h2>
+<p>Après une conversion, vous pouvez donner une note et laisser un commentaire. Ils sont anonymes, non rémunérés, et doivent concerner le site. Les propos injurieux ou contraires à la loi, la publicité et les informations personnelles ne sont pas publiés. La page <a href="/avis">Avis des visiteurs</a> explique comment les avis sont contrôlés, classés et conservés.</p>
+{% endif %}
+
+{% if cfg.ACCOUNTS_ENABLED %}
+<h2>Votre compte</h2>
+<p>Vous êtes responsable de la confidentialité de votre mot de passe. Vous pouvez supprimer votre compte à tout moment depuis la page « Mon compte ». L'éditeur peut suspendre un compte utilisé de façon abusive ou contraire à la loi.</p>
+{% endif %}
+
+<h2>Responsabilité</h2>
+<p>Dans les limites permises par la loi, l'éditeur ne peut être tenu responsable des conséquences d'une erreur de conversion, d'une interruption du service ou de la suppression automatique d'un fichier converti.</p>
+
+<h2>Droit applicable</h2>
+<p>Les présentes conditions sont soumises au droit français. {% if cfg.LEGAL.court %}En cas de litige, et à défaut d'accord amiable, les tribunaux compétents sont ceux de {{ cfg.LEGAL.court }}, sous réserve des règles protectrices des consommateurs.{% else %}En cas de litige, une solution amiable est recherchée avant toute action en justice.{% endif %}</p>
+{% endblock %}
